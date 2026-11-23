@@ -58,8 +58,11 @@ suffix.
 | `<openvoxdb.version>-alpine` | `8.18.1-alpine` | Latest Alpine build for an OpenVoxDB version |
 | `<openvoxdb.major>` | `8` | Latest build for an OpenVoxDB major version, using Ubuntu |
 | `<openvoxdb.major>-alpine` | `8-alpine` | Latest Alpine build for an OpenVoxDB major version |
-| `latest` | `latest` | Latest OpenVoxDB 8 Ubuntu build from the `main` branch |
-| `latest-alpine` | `latest-alpine` | Latest OpenVoxDB 8 Alpine build from the `main` branch |
+| `latest` | `latest` | Latest OpenVoxDB 9 Ubuntu build from the `main` branch |
+| `latest-alpine` | `latest-alpine` | Latest OpenVoxDB 9 Alpine build from the `main` branch |
+
+Images are built for both OpenVoxDB 8 and 9. Use the `8` or `8-alpine` tags
+to stay on OpenVoxDB 8, as `latest` and `latest-alpine` follow OpenVoxDB 9.
 
 The OpenVoxDB version describes the database version contained in the image.
 The build number identifies each image published for that OpenVoxDB version.
