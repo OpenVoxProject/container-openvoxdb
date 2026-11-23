@@ -32,7 +32,7 @@
       extractVersion: '^(?<version>\d+\.\d+\.\d+)/$'
 .github/workflows/ci.yml:
   general_ci_scan_dir: ./openvoxdb
-  build_job_name: 'Build ${{ matrix.os }} / ${{ matrix.platform }} CI container'
+  build_job_name: 'Build OpenVoxDB ${{ matrix.release }} ${{ matrix.os }} / ${{ matrix.platform }} CI container'
   # Every test runs whatever the others do, and the step fails at the end if any
   # of them failed, so one failure never hides another test's result. The unit
   # tests (for matrix.sh, the publish step and this guard) need no image, so
@@ -74,8 +74,8 @@
       || failed=1
     - exit "${failed}"
 .github/workflows/security_scanning.yml:
-  scan_job_name: 'Scan ${{ matrix.os }} / ${{ matrix.platform }} container'
-  sarif_category: 'grype-${{ matrix.os }}-${{ matrix.platform }}'
+  scan_job_name: 'Scan OpenVoxDB ${{ matrix.release }} ${{ matrix.os }} / ${{ matrix.platform }} container'
+  sarif_category: 'grype-${{ matrix.release }}-${{ matrix.os }}-${{ matrix.platform }}'
 .github/workflows/build_container.yml:
   # The template always adds a tag trigger, so a v* tag push still builds the
   # per-commit images. It publishes no build-numbered or floating tags: those
