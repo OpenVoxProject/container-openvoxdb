@@ -92,6 +92,12 @@
   # origin for the tip of main. publish_manifest_checkout is supported by the
   # modulesync template since voxpupuli/container_modulesync_configs#124.
   publish_manifest_checkout: true
+  # Run each release's manifest leg even when another release failed to build,
+  # so one release can't block the other. publish_manifest.sh checks that all
+  # of the release's source images exist before pushing anything, so a release
+  # publishes in full or not at all. publish_manifest_if needs
+  # voxpupuli/container_modulesync_configs#115.
+  publish_manifest_if: "${{ !cancelled() && needs.setup-matrix.result == 'success' }}"
   publish_manifest_steps:
     - name: Create build manifest
       if: "${{ github.ref == 'refs/heads/main' }}"

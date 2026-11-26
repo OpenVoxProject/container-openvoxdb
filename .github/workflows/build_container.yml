@@ -80,6 +80,7 @@ jobs:
   create-multiarch-manifests:
     name: Create multi-architecture manifests
     runs-on: ubuntu-latest
+    if: ${{ !cancelled() && needs.setup-matrix.result == 'success' }}
     needs:
       - setup-matrix
       - build-and-push-container
