@@ -90,6 +90,9 @@ jobs:
       contents: read
       packages: write
     steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@dbcb813823bdd20940b903addbd779551569679f # v4.6.0
         with:
@@ -104,13 +107,10 @@ jobs:
           username: voxpupulibot
           password: ${{ secrets.DOCKERHUB_BOT_ADMIN_TOKEN }}
 
-      - name: Create ref-specific Ubuntu manifest
+      - name: Create build manifest
+        if: ${{ github.ref == 'refs/heads/main' }}
         run: |
-          docker buildx imagetools create -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }}-${{ github.ref_name }} -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }} -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }} -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }}-${{ github.ref_name }} -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }} -t docker.io/voxpupuli/openvoxdb:${{ matrix.release }} ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-arm64 ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-amd64
-
-      - name: Create ref-specific Alpine manifest
-        run: |
-          docker buildx imagetools create -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }}-${{ github.ref_name }}-alpine -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }}-alpine -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-alpine -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }}-${{ github.ref_name }}-alpine -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }}-alpine -t docker.io/voxpupuli/openvoxdb:${{ matrix.release }}-alpine ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-alpine-arm64 ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-alpine-amd64
+          bash publish_manifest.sh '${{ matrix.release }}' '${{ matrix.db_version }}' '${{ github.sha }}'
 
       - name: Update floating Ubuntu tag
         if: github.ref == 'refs/heads/main'
