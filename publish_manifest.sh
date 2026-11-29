@@ -24,7 +24,8 @@
 # images already published from later commits.
 #
 # The per-platform images, <release>-<revision>-<os>-<platform>, must already
-# be in ghcr.io.
+# be in ghcr.io: the script reads all four before it pushes anything, so a
+# release publishes in full or not at all.
 
 set -euo pipefail
 
@@ -42,11 +43,16 @@ if [ "$tip" != "$revision" ]; then
   exit 1
 fi
 
-# The digest of each per-platform image, in digest_<os>_<platform>. An image
-# that can't be read stops the publish here.
+# The digest of each per-platform image, in digest_<os>_<platform>. The
+# workflow runs this even when another release's build failed, so an image that
+# can't be read stops this release's publish here.
 for os in ubuntu alpine; do
   for platform in arm64 amd64; do
-    digest=$(skopeo inspect --format '{{.Digest}}' "docker://$ghcr:$release-$revision-$os-$platform")
+    source="$ghcr:$release-$revision-$os-$platform"
+    if ! digest=$(skopeo inspect --format '{{.Digest}}' "docker://$source"); then
+      echo "::error::$source is missing; refusing to publish $version. Fix the failed build, then use Re-run failed jobs to publish it."
+      exit 1
+    fi
     printf -v "digest_${os}_${platform}" %s "$digest"
   done
 done

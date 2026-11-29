@@ -49,7 +49,7 @@ jobs:
       shellcheck_scan_dir: './openvoxdb'
 
   build-container:
-    name: Build ${{ matrix.os }} / ${{ matrix.platform }} CI container
+    name: Build OpenVoxDB ${{ matrix.release }} ${{ matrix.os }} / ${{ matrix.platform }} CI container
     runs-on: ${{ matrix.runner }}
     needs:
       - setup-matrix
@@ -80,7 +80,7 @@ jobs:
       - name: Test image
         run: |
           failed=0
-          if [ '${{ matrix.os }}-${{ matrix.platform }}' = ubuntu-amd64 ]; then bash tests/matrix_test.sh || failed=1; bash tests/publish_manifest_test.sh || failed=1; fi
+          if [ '${{ matrix.os }}-${{ matrix.platform }}' = ubuntu-amd64 ]; then case '${{ matrix.latest }}' in true) bash tests/matrix_test.sh || failed=1; bash tests/publish_manifest_test.sh || failed=1; bash tests/unit_guard_test.sh || failed=1 ;; false) ;; *) echo "::error::matrix.latest is '${{ matrix.latest }}', not true or false"; failed=1 ;; esac; fi
           bash tests/prep_build_test.sh 'ci/openvoxdb:${{ matrix.db_version }}-${{ matrix.os }}-${{ matrix.platform }}' || failed=1
           bash tests/smoke.sh 'ci/openvoxdb:${{ matrix.db_version }}-${{ matrix.os }}-${{ matrix.platform }}' '${{ matrix.db_version }}' '${{ matrix.pql_version }}' || failed=1
           bash tests/smoke.sh 'ci/openvoxdb:${{ matrix.db_version }}-${{ matrix.os }}-${{ matrix.platform }}' '${{ matrix.db_version }}' '${{ matrix.pql_version }}' 'ghcr.io/openvoxproject/openvoxserver:${{ matrix.release }}' || failed=1

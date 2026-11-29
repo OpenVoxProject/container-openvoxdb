@@ -9,10 +9,10 @@
 #
 # It checks how the build number is chosen (the next after the highest in
 # either registry, or the same one again for a re-run of exactly the same
-# images), that each publish pushes exactly the expected tags, and that a tag
-# list or image that can't be read, or a commit that is no longer the tip of
-# main, stops the publish before anything is pushed. A push that fails stops
-# the rest of the publish.
+# images), that each publish pushes exactly the expected tags, and that a
+# release with a missing per-platform image, a tag list that can't be read, or
+# a commit that is no longer the tip of main, stops the publish before anything
+# is pushed. A push that fails stops the rest of the publish.
 #
 # Usage: tests/publish_manifest_test.sh (needs yq and jq; no registry access)
 
@@ -256,8 +256,8 @@ run_case "a ghcr.io listing that fails stops the publish" refuse FAIL "${empty}"
 run_case "a Docker Hub listing that fails stops the publish" refuse "${empty}" FAIL 0 "skopeo: list failed"
 run_case "a listing without .Tags stops the publish, not read as empty" refuse \
   '{"Repository":"ghcr.io/openvoxproject/openvoxdb"}' "${empty}" 0 "Cannot iterate over null"
-run_case "a missing image stops the publish" refuse "${empty}" "${empty}" 0 "skopeo: manifest unknown" \
-  missing=alpine-arm64
+run_case "a release with a missing per-platform image is not published" refuse "${empty}" "${empty}" 0 \
+  "ghcr.io/openvoxproject/openvoxdb:${release}-${sha}-alpine-arm64 is missing" missing=alpine-arm64
 run_case "a commit that is no longer the tip of main stops the publish" refuse "${both}" "${empty}" 0 \
   "${sha} is no longer the tip of main" index=same/same tip=other
 run_case "a tip of main that can't be read stops the publish" refuse "${empty}" "${empty}" 0 \
