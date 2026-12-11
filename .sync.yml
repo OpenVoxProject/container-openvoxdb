@@ -28,11 +28,18 @@
   renovate_package_rules:
     - matchDatasources:
         - custom.voxpupuli-artifacts
-      allowedVersions: '/^8\./'
       extractVersion: '^(?<version>\d+\.\d+\.\d+)/$'
+    # Each OpenVoxDB major release has its own build line in build_versions.yaml,
+    # and the Containerfile defaults are pinned to one of those lines. Keep every
+    # pinned version within its major; new majors get a new build line by hand.
+    - matchPackageNames:
+        - openvoxdb
+      matchUpdateTypes:
+        - major
+      enabled: false
 .github/workflows/ci.yml:
   general_ci_scan_dir: ./openvoxdb
-  build_job_name: 'Build ${{ matrix.os }} / ${{ matrix.platform }} CI container'
+  build_job_name: 'Build OpenVoxDB ${{ matrix.release }} ${{ matrix.os }} / ${{ matrix.platform }} CI container'
   # Start the image against a throwaway PostgreSQL (tests/compose.yaml), then
   # check the version it serves and that it created the pg_trgm extension.
   test_commands:
@@ -55,8 +62,8 @@
       test "$extension" = pg_trgm
       || { echo '::error::The image did not create the pg_trgm extension'; exit 1; }
 .github/workflows/security_scanning.yml:
-  scan_job_name: 'Scan ${{ matrix.os }} / ${{ matrix.platform }} container'
-  sarif_category: 'grype-${{ matrix.os }}-${{ matrix.platform }}'
+  scan_job_name: 'Scan OpenVoxDB ${{ matrix.release }} ${{ matrix.os }} / ${{ matrix.platform }} container'
+  sarif_category: 'grype-${{ matrix.release }}-${{ matrix.os }}-${{ matrix.platform }}'
 .github/workflows/build_container.yml:
   publish_tag_patterns:
     - 'v*'
@@ -103,7 +110,7 @@
         - '  ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-alpine-amd64'
         - 'echo "Published $version-$next_sequence and $version-$next_sequence-alpine from ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"'
     - name: Update floating Ubuntu tag
-      if: "github.ref == 'refs/heads/main'"
+      if: "${{ github.ref == 'refs/heads/main' && matrix.release == '8' }}"
       commands:
         - >-
           docker buildx imagetools create
@@ -112,7 +119,7 @@
           ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-arm64
           ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-amd64
     - name: Update floating Alpine tag
-      if: "github.ref == 'refs/heads/main'"
+      if: "${{ github.ref == 'refs/heads/main' && matrix.release == '8' }}"
       commands:
         - >-
           docker buildx imagetools create
