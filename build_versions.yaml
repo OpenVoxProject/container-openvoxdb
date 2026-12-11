@@ -5,3 +5,8 @@ include:
     db_version: "8.19.0"
     jdk_version: "21"
     pql_version: "17"
+  - release: "9"
+    # renovate: datasource=custom.voxpupuli-artifacts depName=openvoxdb
+    db_version: "9.3.0"
+    jdk_version: "21"
+    pql_version: "17"
