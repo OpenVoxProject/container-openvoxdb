@@ -32,7 +32,7 @@
       extractVersion: '^(?<version>\d+\.\d+\.\d+)/$'
 .github/workflows/ci.yml:
   general_ci_scan_dir: ./openvoxdb
-  build_job_name: 'Build ${{ matrix.os }} / ${{ matrix.platform }} CI container'
+  build_job_name: 'Build OpenVoxDB ${{ matrix.release }} ${{ matrix.os }} / ${{ matrix.platform }} CI container'
   # Start the image against a throwaway PostgreSQL (tests/compose.yaml), then
   # check the version it serves and that it created the pg_trgm extension.
   test_commands:
@@ -55,8 +55,8 @@
       test "$extension" = pg_trgm
       || { echo '::error::The image did not create the pg_trgm extension'; exit 1; }
 .github/workflows/security_scanning.yml:
-  scan_job_name: 'Scan ${{ matrix.os }} / ${{ matrix.platform }} container'
-  sarif_category: 'grype-${{ matrix.os }}-${{ matrix.platform }}'
+  scan_job_name: 'Scan OpenVoxDB ${{ matrix.release }} ${{ matrix.os }} / ${{ matrix.platform }} container'
+  sarif_category: 'grype-${{ matrix.release }}-${{ matrix.os }}-${{ matrix.platform }}'
 .github/workflows/build_container.yml:
   publish_tag_patterns:
     - 'v*'
