@@ -28,8 +28,15 @@
   renovate_package_rules:
     - matchDatasources:
         - custom.voxpupuli-artifacts
-      allowedVersions: '/^8\./'
       extractVersion: '^(?<version>\d+\.\d+\.\d+)/$'
+    # Each OpenVoxDB major release has its own build line in build_versions.yaml,
+    # and the Containerfile defaults are pinned to one of those lines. Keep every
+    # pinned version within its major; new majors get a new build line by hand.
+    - matchPackageNames:
+        - openvoxdb
+      matchUpdateTypes:
+        - major
+      enabled: false
 .github/workflows/ci.yml:
   general_ci_scan_dir: ./openvoxdb
   build_job_name: 'Build OpenVoxDB ${{ matrix.release }} ${{ matrix.os }} / ${{ matrix.platform }} CI container'
