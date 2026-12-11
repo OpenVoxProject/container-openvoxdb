@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 
+set -e
+
 # Warning: This variable API is experimental so these variables may be subject
 # to change in the future.
 

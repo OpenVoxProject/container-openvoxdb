@@ -33,6 +33,27 @@
 .github/workflows/ci.yml:
   general_ci_scan_dir: ./openvoxdb
   build_job_name: 'Build ${{ matrix.os }} / ${{ matrix.platform }} CI container'
+  # Start the image against a throwaway PostgreSQL (tests/compose.yaml), then
+  # check the version it serves and that it created the pg_trgm extension.
+  test_commands:
+    - export COMPOSE_FILE=tests/compose.yaml
+    - export IMAGE='ci/openvoxdb:${{ matrix.db_version }}-${{ matrix.os }}-${{ matrix.platform }}'
+    - export PG_MAJOR='${{ matrix.pql_version }}'
+    - >-
+      docker compose up --wait --wait-timeout 600
+      || { docker compose ps --all; docker compose logs; exit 1; }
+    - >-
+      version=$(docker compose exec -T openvoxdb
+      curl -fsS http://localhost:8080/pdb/meta/v1/version | jq -r .version)
+    - >-
+      test "$version" = '${{ matrix.db_version }}'
+      || { echo "::error::Expected OpenVoxDB ${{ matrix.db_version }}, got $version"; exit 1; }
+    - >-
+      extension=$(docker compose exec -T postgres psql -U openvoxdb -tAc
+      "SELECT extname FROM pg_extension WHERE extname = 'pg_trgm'")
+    - >-
+      test "$extension" = pg_trgm
+      || { echo '::error::The image did not create the pg_trgm extension'; exit 1; }
 .github/workflows/security_scanning.yml:
   scan_job_name: 'Scan ${{ matrix.os }} / ${{ matrix.platform }} container'
   sarif_category: 'grype-${{ matrix.os }}-${{ matrix.platform }}'

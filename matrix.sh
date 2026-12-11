@@ -1,5 +1,7 @@
 #!/bin/bash
 
+set -e
+
 yq -o=json build_platforms.yaml > build_platforms.json
 yq -o=json build_versions.yaml > build_versions.json
 

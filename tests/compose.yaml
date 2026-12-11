@@ -1,0 +1,25 @@
+---
+# The image under test and a throwaway PostgreSQL, used by the "Test image"
+# step in CI (see .sync.yml). IMAGE is the image to test, and PG_MAJOR the
+# PostgreSQL major version to run it against.
+services:
+  postgres:
+    image: postgres:${PG_MAJOR:-17}-alpine
+    environment:
+      POSTGRES_USER: openvoxdb
+      POSTGRES_PASSWORD: openvoxdb
+      POSTGRES_DB: openvoxdb
+    healthcheck:
+      # Check over TCP: during initialisation PostgreSQL listens only on its
+      # Unix socket, so a TCP answer means the final server is up.
+      test: [CMD, pg_isready, -h, 127.0.0.1, -U, openvoxdb]
+      interval: 2s
+      retries: 30
+
+  openvoxdb:
+    image: ${IMAGE:?set IMAGE to the image to test}
+    environment:
+      USE_OPENVOXSERVER: 'false'
+    depends_on:
+      postgres:
+        condition: service_healthy
