@@ -103,7 +103,7 @@
         - '  ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-alpine-amd64'
         - 'echo "Published $version-$next_sequence and $version-$next_sequence-alpine from ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"'
     - name: Update floating Ubuntu tag
-      if: "github.ref == 'refs/heads/main'"
+      if: "${{ github.ref == 'refs/heads/main' && matrix.release == '8' }}"
       commands:
         - >-
           docker buildx imagetools create
@@ -112,7 +112,7 @@
           ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-arm64
           ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-amd64
     - name: Update floating Alpine tag
-      if: "github.ref == 'refs/heads/main'"
+      if: "${{ github.ref == 'refs/heads/main' && matrix.release == '8' }}"
       commands:
         - >-
           docker buildx imagetools create
