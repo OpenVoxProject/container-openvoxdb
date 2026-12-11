@@ -66,30 +66,42 @@
     - 'ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-${{ matrix.os }}-${{ matrix.platform }}'
   publish_manifest_matrix_command: bash matrix.sh tag
   publish_manifest_steps:
-    - name: Create ref-specific Ubuntu manifest
+    - name: Create build manifest
+      if: "${{ github.ref == 'refs/heads/main' }}"
       commands:
-        - >-
-          docker buildx imagetools create
-          -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }}-${{ github.ref_name }}
-          -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }}
-          -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}
-          -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }}-${{ github.ref_name }}
-          -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }}
-          -t docker.io/voxpupuli/openvoxdb:${{ matrix.release }}
-          ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-arm64
-          ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-amd64
-    - name: Create ref-specific Alpine manifest
-      commands:
-        - >-
-          docker buildx imagetools create
-          -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }}-${{ github.ref_name }}-alpine
-          -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }}-alpine
-          -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-alpine
-          -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }}-${{ github.ref_name }}-alpine
-          -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }}-alpine
-          -t docker.io/voxpupuli/openvoxdb:${{ matrix.release }}-alpine
-          ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-alpine-arm64
-          ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-alpine-amd64
+        - set -euo pipefail
+        - 'version="${{ matrix.db_version }}"'
+        - 'ghcr_tags=$(skopeo list-tags docker://ghcr.io/openvoxproject/openvoxdb)'
+        - 'hub_tags=$(skopeo list-tags docker://docker.io/voxpupuli/openvoxdb)'
+        - 'last_tag=$(echo "$ghcr_tags" "$hub_tags" | jq -r ".Tags[]" | { grep -E "^${version//./\\.}-[0-9]+$" || true; } | cut -d- -f2 | sort -n | tail -1)'
+        - 'this_build=$(skopeo inspect --format "{{.Digest}}" docker://ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-amd64)'
+        - 'if [ -z "$last_tag" ]; then'
+        - '  next_sequence=0'
+        - 'else'
+        - '  last_index=$(skopeo inspect --raw "docker://ghcr.io/openvoxproject/openvoxdb:$version-$last_tag" || true)'
+        - '  if grep -qF "$this_build" <<<"$last_index"; then next_sequence=$last_tag; else next_sequence=$((last_tag + 1)); fi'
+        - 'fi'
+        - 'docker buildx imagetools create \'
+        - '  --annotation "index:org.opencontainers.image.revision=${{ github.sha }}" \'
+        - '  -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }}-$next_sequence \'
+        - '  -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }} \'
+        - '  -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }} \'
+        - '  -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }}-$next_sequence \'
+        - '  -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }} \'
+        - '  -t docker.io/voxpupuli/openvoxdb:${{ matrix.release }} \'
+        - '  ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-arm64 \'
+        - '  ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-ubuntu-amd64'
+        - 'docker buildx imagetools create \'
+        - '  --annotation "index:org.opencontainers.image.revision=${{ github.sha }}" \'
+        - '  -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }}-$next_sequence-alpine \'
+        - '  -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.db_version }}-alpine \'
+        - '  -t ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-alpine \'
+        - '  -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }}-$next_sequence-alpine \'
+        - '  -t docker.io/voxpupuli/openvoxdb:${{ matrix.db_version }}-alpine \'
+        - '  -t docker.io/voxpupuli/openvoxdb:${{ matrix.release }}-alpine \'
+        - '  ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-alpine-arm64 \'
+        - '  ghcr.io/openvoxproject/openvoxdb:${{ matrix.release }}-${{ github.sha }}-alpine-amd64'
+        - 'echo "Published $version-$next_sequence and $version-$next_sequence-alpine from ${{ github.sha }}" >> "$GITHUB_STEP_SUMMARY"'
     - name: Update floating Ubuntu tag
       if: "github.ref == 'refs/heads/main'"
       commands:
